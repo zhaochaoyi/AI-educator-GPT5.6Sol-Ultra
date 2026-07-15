@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Explore how savings, spending, inflation, and investment assumptions can shape a simplified retirement plan."
+    >
+    <meta name="theme-color" content="#173f4f">
+    <title>Personal Financial Planning Scenario Planner</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="financial-model.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#planner-inputs">Skip to planner inputs</a>
+    <a class="skip-link skip-link-secondary" href="#results">Skip to results</a>
+
+    <header class="hero">
+      <div class="page-shell hero-content">
+        <div class="hero-copy">
+          <p class="eyebrow eyebrow-light">Workshop-ready planning tool</p>
+          <h1>Personal Financial Planning Scenario Planner</h1>
+          <p class="hero-intro">
+            Explore how a few everyday choices and assumptions could shape your
+            savings by retirement—without creating an account or sharing your data.
+          </p>
+          <div class="hero-pills" aria-label="Key features">
+            <span>Runs in your browser</span>
+            <span>No data saved or sent</span>
+            <span>Easy to print</span>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <svg viewBox="0 0 360 240" focusable="false">
+            <path class="visual-grid" d="M35 40H335M35 90H335M35 140H335M35 190H335"></path>
+            <path class="visual-line visual-line-back" d="M35 182C77 170 94 176 127 151C164 124 178 139 214 106C251 72 279 85 329 44"></path>
+            <path class="visual-line" d="M35 194C75 186 101 164 128 169C164 175 178 136 214 128C252 120 276 73 329 62"></path>
+            <circle cx="128" cy="169" r="6"></circle>
+            <circle cx="214" cy="128" r="6"></circle>
+            <circle cx="329" cy="62" r="7"></circle>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-shell">
+      <aside class="disclaimer" aria-labelledby="disclaimer-title">
+        <div class="disclaimer-icon" aria-hidden="true">i</div>
+        <div>
+          <h2 id="disclaimer-title">Educational demonstration only</h2>
+          <p>
+            This planner offers simplified illustrations—not financial, tax,
+            investment, or legal advice. Its results are not predictions or guarantees.
+          </p>
+        </div>
+      </aside>
+
+      <main class="planner-layout">
+        <form id="planner-form" class="panel input-panel" novalidate autocomplete="off">
+          <div class="panel-heading" id="planner-inputs" tabindex="-1">
+            <p class="eyebrow">Build your plan</p>
+            <h2>Tell us about the scenario</h2>
+            <p>Start with the example values, then change anything to see results update.</p>
+          </div>
+
+          <fieldset class="scenario-picker">
+            <legend>Choose a planning lens</legend>
+            <p class="section-help" id="scenario-help">
+              Each lens starts with different illustrative assumptions. You can customize any of them below.
+            </p>
+            <div class="scenario-options" aria-describedby="scenario-help">
+              <label class="scenario-card" for="scenario-conservative">
+                <input
+                  type="radio"
+                  id="scenario-conservative"
+                  name="scenario"
+                  value="conservative"
+                >
+                <span class="scenario-card-content">
+                  <span class="scenario-card-heading">
+                    <span class="scenario-name">Conservative</span>
+                    <span class="custom-badge" id="conservative-custom" hidden>Customized</span>
+                  </span>
+                  <span class="scenario-description">Lower return, higher inflation</span>
+                  <span class="scenario-numbers" id="conservative-summary">4% return · 2% growth · 3.5% inflation</span>
+                </span>
+              </label>
+
+              <label class="scenario-card" for="scenario-moderate">
+                <input
+                  type="radio"
+                  id="scenario-moderate"
+                  name="scenario"
+                  value="moderate"
+                  checked
+                >
+                <span class="scenario-card-content">
+                  <span class="scenario-card-heading">
+                    <span class="scenario-name">Moderate</span>
+                    <span class="custom-badge" id="moderate-custom" hidden>Customized</span>
+                  </span>
+                  <span class="scenario-description">Balanced middle assumptions</span>
+                  <span class="scenario-numbers" id="moderate-summary">6% return · 3% growth · 2.5% inflation</span>
+                </span>
+              </label>
+
+              <label class="scenario-card" for="scenario-optimistic">
+                <input
+                  type="radio"
+                  id="scenario-optimistic"
+                  name="scenario"
+                  value="optimistic"
+                >
+                <span class="scenario-card-content">
+                  <span class="scenario-card-heading">
+                    <span class="scenario-name">Optimistic</span>
+                    <span class="custom-badge" id="optimistic-custom" hidden>Customized</span>
+                  </span>
+                  <span class="scenario-description">Higher return, lower inflation</span>
+                  <span class="scenario-numbers" id="optimistic-summary">8% return · 4% growth · 2% inflation</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div
+            id="validation-summary"
+            class="validation-summary"
+            role="status"
+            aria-live="polite"
+            tabindex="-1"
+            hidden
+          >
+            <h3>Please check the highlighted fields</h3>
+            <ul id="validation-list"></ul>
+          </div>
+
+          <section class="form-section" aria-labelledby="starting-point-title">
+            <div class="section-heading-row">
+              <div>
+                <p class="step-label">Step 1</p>
+                <h3 id="starting-point-title">Your starting point</h3>
+              </div>
+              <span class="section-marker" aria-hidden="true">01</span>
+            </div>
+
+            <div class="field-grid field-grid-two">
+              <div class="field-group">
+                <label for="current-age">Current age</label>
+                <input
+                  type="number"
+                  id="current-age"
+                  name="currentAge"
+                  value="35"
+                  min="18"
+                  max="89"
+                  step="1"
+                  inputmode="numeric"
+                  aria-describedby="current-age-help current-age-error"
+                  required
+                >
+                <p class="field-hint" id="current-age-help">A whole number from 18 to 89.</p>
+                <p class="field-error" id="current-age-error"></p>
+              </div>
+
+              <div class="field-group">
+                <label for="retirement-age">Planned retirement age</label>
+                <input
+                  type="number"
+                  id="retirement-age"
+                  name="retirementAge"
+                  value="67"
+                  min="19"
+                  max="100"
+                  step="1"
+                  inputmode="numeric"
+                  aria-describedby="retirement-age-help retirement-age-error"
+                  required
+                >
+                <p class="field-hint" id="retirement-age-help">Must be later than your current age.</p>
+                <p class="field-error" id="retirement-age-error"></p>
+              </div>
+
+              <div class="field-group">
+                <label for="current-income">Current annual income ($)</label>
+                <div class="input-with-affix">
+                  <span aria-hidden="true">$</span>
+                  <input
+                    type="number"
+                    id="current-income"
+                    name="currentIncome"
+                    value="75000"
+                    min="0"
+                    max="1000000000"
+                    step="100"
+                    inputmode="decimal"
+                    aria-describedby="current-income-help current-income-error"
+                    required
+                  >
+                </div>
+                <p class="field-hint" id="current-income-help">Before taxes, in today’s dollars.</p>
+                <p class="field-error" id="current-income-error"></p>
+              </div>
+
+              <div class="field-group">
+                <label for="current-savings">Current savings and investments ($)</label>
+                <div class="input-with-affix">
+                  <span aria-hidden="true">$</span>
+                  <input
+                    type="number"
+                    id="current-savings"
+                    name="currentSavings"
+                    value="50000"
+                    min="0"
+                    max="1000000000"
+                    step="100"
+                    inputmode="decimal"
+                    aria-describedby="current-savings-help current-savings-error"
+                    required
+                  >
+                </div>
+                <p class="field-hint" id="current-savings-help">Include only savings you want modeled for retirement.</p>
+                <p class="field-error" id="current-savings-error"></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section" aria-labelledby="saving-spending-title">
+            <div class="section-heading-row">
+              <div>
+                <p class="step-label">Step 2</p>
+                <h3 id="saving-spending-title">Saving and spending</h3>
+              </div>
+              <span class="section-marker" aria-hidden="true">02</span>
+            </div>
+
+            <div class="field-grid">
+              <div class="field-group">
+                <label for="monthly-savings">Monthly savings contribution ($)</label>
+                <div class="input-with-affix">
+                  <span aria-hidden="true">$</span>
+                  <input
+                    type="number"
+                    id="monthly-savings"
+                    name="monthlySavings"
+                    value="900"
+                    min="0"
+                    max="10000000"
+                    step="25"
+                    inputmode="decimal"
+                    aria-describedby="monthly-savings-help monthly-savings-error"
+                    required
+                  >
+                </div>
+                <p class="field-hint" id="monthly-savings-help">
+                  The model grows this contribution each year with income growth.
+                </p>
+                <p class="field-error" id="monthly-savings-error"></p>
+              </div>
+
+              <div class="field-group">
+                <label for="current-expenses">Current annual expenses ($)</label>
+                <div class="input-with-affix">
+                  <span aria-hidden="true">$</span>
+                  <input
+                    type="number"
+                    id="current-expenses"
+                    name="currentExpenses"
+                    value="52000"
+                    min="0"
+                    max="1000000000"
+                    step="100"
+                    inputmode="decimal"
+                    aria-describedby="current-expenses-help current-expenses-error"
+                    required
+                  >
+                </div>
+                <p class="field-hint" id="current-expenses-help">
+                  Used to check whether the planned contribution fits your simplified cash flow.
+                </p>
+                <p class="field-error" id="current-expenses-error"></p>
+              </div>
+
+              <div class="field-group">
+                <label for="retirement-spending">Expected annual retirement spending ($)</label>
+                <div class="input-with-affix">
+                  <span aria-hidden="true">$</span>
+                  <input
+                    type="number"
+                    id="retirement-spending"
+                    name="retirementSpending"
+                    value="45000"
+                    min="1"
+                    max="1000000000"
+                    step="100"
+                    inputmode="decimal"
+                    aria-describedby="retirement-spending-help retirement-spending-error"
+                    required
+                  >
+                </div>
+                <p class="field-hint" id="retirement-spending-help">
+                  Enter today’s dollars. The planner increases this amount with inflation.
+                </p>
+                <p class="field-error" id="retirement-spending-error"></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section assumption-section" aria-labelledby="assumptions-title">
+            <div class="section-heading-row">
+              <div>
+                <p class="step-label">Step 3</p>
+                <h3 id="assumptions-title">Scenario assumptions</h3>
+              </div>
+              <span class="section-marker" aria-hidden="true">03</span>
+            </div>
+
+            <div class="selected-scenario-note">
+              Editing <strong id="editing-scenario-name">Moderate</strong>
+              <button type="button" class="text-button" id="restore-preset">Restore this preset</button>
+            </div>
+
+            <div class="field-grid field-grid-three">
+              <div class="field-group">
+                <label for="investment-return">Annual investment return (%)</label>
+                <div class="input-with-affix suffix">
+                  <input
+                    type="number"
+                    id="investment-return"
+                    name="investmentReturn"
+                    value="6"
+                    min="-20"
+                    max="20"
+                    step="0.1"
+                    inputmode="decimal"
+                    aria-describedby="investment-return-help investment-return-error"
+                    required
+                  >
+                  <span aria-hidden="true">%</span>
+                </div>
+                <p class="field-hint" id="investment-return-help">A constant yearly return before taxes and fees.</p>
+                <p class="field-error" id="investment-return-error"></p>
+              </div>
+
+              <div class="field-group">
+                <label for="income-growth">Annual income growth (%)</label>
+                <div class="input-with-affix suffix">
+                  <input
+                    type="number"
+                    id="income-growth"
+                    name="incomeGrowth"
+                    value="3"
+                    min="-10"
+                    max="15"
+                    step="0.1"
+                    inputmode="decimal"
+                    aria-describedby="income-growth-help income-growth-error"
+                    required
+                  >
+                  <span aria-hidden="true">%</span>
+                </div>
+                <p class="field-hint" id="income-growth-help">Also controls how the contribution grows.</p>
+                <p class="field-error" id="income-growth-error"></p>
+              </div>
+
+              <div class="field-group">
+                <label for="inflation">Inflation rate (%)</label>
+                <div class="input-with-affix suffix">
+                  <input
+                    type="number"
+                    id="inflation"
+                    name="inflation"
+                    value="2.5"
+                    min="-5"
+                    max="15"
+                    step="0.1"
+                    inputmode="decimal"
+                    aria-describedby="inflation-help inflation-error"
+                    required
+                  >
+                  <span aria-hidden="true">%</span>
+                </div>
+                <p class="field-hint" id="inflation-help">Raises future spending and the major expense.</p>
+                <p class="field-error" id="inflation-error"></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section" aria-labelledby="major-expense-title">
+            <div class="section-heading-row">
+              <div>
+                <p class="step-label">Step 4 · Optional</p>
+                <h3 id="major-expense-title">One major future expense</h3>
+              </div>
+              <span class="section-marker" aria-hidden="true">04</span>
+            </div>
+
+            <label class="toggle-row" for="include-expense">
+              <input type="checkbox" id="include-expense" name="includeExpense">
+              <span class="toggle-control" aria-hidden="true"></span>
+              <span>
+                <strong>Include a future expense</strong>
+                <small>For example, education, a home purchase, or travel.</small>
+              </span>
+            </label>
+
+            <div id="expense-fields" class="expense-fields" hidden>
+              <div class="field-grid">
+                <div class="field-group">
+                  <label for="expense-description">What is it for? <span class="optional-label">Optional</span></label>
+                  <input
+                    type="text"
+                    id="expense-description"
+                    name="expenseDescription"
+                    value=""
+                    maxlength="60"
+                    placeholder="e.g., Education"
+                    aria-describedby="expense-description-help"
+                  >
+                  <p class="field-hint" id="expense-description-help">This label appears only on your screen and printout.</p>
+                </div>
+
+                <div class="field-group">
+                  <label for="major-expense-amount">Amount in today’s dollars ($)</label>
+                  <div class="input-with-affix">
+                    <span aria-hidden="true">$</span>
+                    <input
+                      type="number"
+                      id="major-expense-amount"
+                      name="majorExpenseAmount"
+                      value="25000"
+                      min="1"
+                      max="1000000000"
+                      step="100"
+                      inputmode="decimal"
+                      aria-describedby="major-expense-amount-help major-expense-amount-error"
+                    >
+                  </div>
+                  <p class="field-hint" id="major-expense-amount-help">Inflated to the year when it occurs.</p>
+                  <p class="field-error" id="major-expense-amount-error"></p>
+                </div>
+
+                <div class="field-group">
+                  <label for="expense-timing-mode">Enter timing as</label>
+                  <select id="expense-timing-mode" name="expenseTimingMode">
+                    <option value="age">Age</option>
+                    <option value="year">Calendar year</option>
+                  </select>
+                  <p class="field-hint">Choose whichever is easier for you.</p>
+                </div>
+
+                <div class="field-group">
+                  <label for="expense-when" id="expense-when-label">Age when it occurs</label>
+                  <input
+                    type="number"
+                    id="expense-when"
+                    name="expenseWhen"
+                    value="45"
+                    min="36"
+                    max="67"
+                    step="1"
+                    inputmode="numeric"
+                    aria-describedby="expense-when-help expense-when-error"
+                  >
+                  <p class="field-hint" id="expense-when-help">Must be after your current age and no later than retirement.</p>
+                  <p class="field-error" id="expense-when-error"></p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="form-actions" aria-label="Planner actions">
+            <button type="button" class="button button-primary" id="load-example">
+              Load workshop example
+            </button>
+            <button type="button" class="button button-secondary" id="reset-planner">
+              Reset planner
+            </button>
+            <button type="button" class="button button-secondary" id="print-results">
+              Print / save as PDF
+            </button>
+          </div>
+          <p id="app-announcement" class="sr-only" aria-live="polite"></p>
+        </form>
+
+        <section id="results" class="panel results-panel" aria-labelledby="results-title" tabindex="-1">
+          <div class="results-heading">
+            <div>
+              <p class="eyebrow">Your projection</p>
+              <h2 id="results-title">Scenario results</h2>
+            </div>
+            <span class="live-calculation-label"><span aria-hidden="true"></span> Updates automatically</span>
+          </div>
+
+          <p class="print-meta" id="print-meta">Personal Financial Planning Scenario Summary</p>
+
+          <div id="invalid-results" class="invalid-results" hidden>
+            <div aria-hidden="true">!</div>
+            <h3>Waiting for valid inputs</h3>
+            <p>Fix the highlighted fields in the planner to refresh the projection.</p>
+            <a href="#validation-summary">Go to the validation summary</a>
+          </div>
+
+          <div id="results-content">
+            <section class="result-assumptions" aria-labelledby="active-scenario-title">
+              <div>
+                <span class="result-kicker">Selected scenario</span>
+                <h3 id="active-scenario-title"><span id="result-scenario-name">Moderate</span><span id="result-custom-label"></span></h3>
+              </div>
+              <dl class="assumption-list">
+                <div>
+                  <dt>Return</dt>
+                  <dd id="result-return">6%</dd>
+                </div>
+                <div>
+                  <dt>Income growth</dt>
+                  <dd id="result-growth">3%</dd>
+                </div>
+                <div>
+                  <dt>Inflation</dt>
+                  <dd id="result-inflation">2.5%</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section id="status-banner" class="status-banner" aria-labelledby="status-title">
+              <div class="status-icon" aria-hidden="true" id="status-icon">✓</div>
+              <div class="status-copy">
+                <span class="status-label">Simplified plan outlook</span>
+                <h3 id="status-title">Appears on track</h3>
+                <p id="status-explanation"></p>
+              </div>
+              <div class="funding-meter-wrap">
+                <span><strong id="funding-percent">0%</strong> of target</span>
+                <progress id="funding-meter" max="100" value="0">0%</progress>
+              </div>
+            </section>
+
+            <div class="metric-grid" aria-label="Key projection results">
+              <article class="metric-card metric-card-featured">
+                <p>Estimated savings at retirement</p>
+                <strong id="retirement-savings">$0</strong>
+                <span id="retirement-savings-note">At age 67 · future dollars</span>
+              </article>
+              <article class="metric-card">
+                <p>Estimated savings after major expense</p>
+                <strong id="post-expense-savings">—</strong>
+                <span id="post-expense-note">No major expense included</span>
+              </article>
+              <article class="metric-card">
+                <p>First-year retirement spending</p>
+                <strong id="first-year-spending">$0</strong>
+                <span>Inflation-adjusted future dollars</span>
+              </article>
+              <article class="metric-card" id="gap-card">
+                <p id="gap-title">Estimated gap</p>
+                <strong id="gap-surplus">$0</strong>
+                <span id="target-note">Compared with a $0 target</span>
+              </article>
+            </div>
+
+            <div id="advisories" class="advisories" aria-label="Planning notes"></div>
+
+            <section class="chart-section" aria-labelledby="projection-title">
+              <div class="section-title-row">
+                <div>
+                  <p class="result-kicker">Year-by-year view</p>
+                  <h3 id="projection-title">Projected savings over time</h3>
+                </div>
+                <span class="chart-unit">Future dollars</span>
+              </div>
+              <p id="chart-summary" class="chart-summary"></p>
+              <ul class="chart-legend" aria-label="Chart legend">
+                <li><span class="legend-line conservative" aria-hidden="true"></span>Conservative</li>
+                <li><span class="legend-line moderate" aria-hidden="true"></span>Moderate</li>
+                <li><span class="legend-line optimistic" aria-hidden="true"></span>Optimistic</li>
+              </ul>
+              <div id="projection-chart" class="chart" aria-hidden="true"></div>
+
+              <details class="projection-details">
+                <summary>View the full year-by-year data table</summary>
+                <p>
+                  The table shows the selected scenario. “Contribution” is the amount added during that modeled year.
+                </p>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Year-by-year projection table, horizontally scrollable">
+                  <table id="projection-table">
+                    <caption id="projection-caption">Year-by-year projection</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Year</th>
+                        <th scope="col">Age</th>
+                        <th scope="col">Income</th>
+                        <th scope="col">Expenses</th>
+                        <th scope="col">Contribution</th>
+                        <th scope="col">Investment change</th>
+                        <th scope="col">Major expense</th>
+                        <th scope="col">Ending savings</th>
+                      </tr>
+                    </thead>
+                    <tbody id="projection-table-body"></tbody>
+                  </table>
+                </div>
+              </details>
+            </section>
+
+            <section class="comparison-section" aria-labelledby="comparison-title">
+              <div class="section-title-row">
+                <div>
+                  <p class="result-kicker">Side-by-side</p>
+                  <h3 id="comparison-title">Compare all three scenarios</h3>
+                </div>
+              </div>
+              <p class="section-help">
+                The same personal inputs are used in every row; only the three scenario assumptions change.
+              </p>
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Scenario comparison table, horizontally scrollable">
+                <table class="comparison-table">
+                  <caption>Comparison of all planning scenarios</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Scenario</th>
+                      <th scope="col">Return / growth / inflation</th>
+                      <th scope="col">Savings at retirement</th>
+                      <th scope="col">Illustrative target</th>
+                      <th scope="col">Gap or surplus</th>
+                      <th scope="col">Outlook</th>
+                    </tr>
+                  </thead>
+                  <tbody id="comparison-table-body"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <details class="method-details">
+              <summary>How this estimate works</summary>
+              <div class="method-content">
+                <h3>A transparent annual illustration</h3>
+                <ol>
+                  <li>Your starting savings receive the selected annual return.</li>
+                  <li>Your yearly contribution starts at 12 times the monthly amount and grows with income growth.</li>
+                  <li>A selected major expense is increased by inflation, then deducted once in its chosen year.</li>
+                  <li>Your retirement spending is increased by inflation through retirement.</li>
+                  <li>The illustrative target equals first-year retirement spending multiplied by 25—the simplified 4% guideline.</li>
+                </ol>
+                <p>
+                  Contributions are treated as arriving at year-end. Current expenses are used only for a cash-flow
+                  affordability check; the model does not silently save unused income. If an expense is larger than the
+                  available savings, the balance stops at $0 and the unfunded portion is reported.
+                </p>
+                <p>
+                  The model omits taxes, fees, market volatility, debt, employer matching, pensions, Social Security,
+                  healthcare shocks, and withdrawals after retirement. Constant rates are illustrations, not forecasts.
+                </p>
+              </div>
+            </details>
+
+            <div class="privacy-note">
+              <strong>Your entries stay private.</strong>
+              <span>This static page calculates everything on your device and does not save or transmit any entry.</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="page-shell footer-content">
+        <p><strong>Personal Financial Planning Scenario Planner</strong></p>
+        <p>
+          Educational demonstration only—not financial, tax, investment, or legal advice.
+          No personal data is stored or transmitted.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
